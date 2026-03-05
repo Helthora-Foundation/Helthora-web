@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediBook - Find & Book Doctors | Healthcare Appointment Platform</title>
+  <meta name="description" content="Book appointments with verified doctors near you. Quality healthcare from home or clinic visits.">
+  <meta name="keywords" content="doctor appointment, healthcare, medical booking, find doctors">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- AI Assistant Styles -->
+  <style>
+    /* AI ASSISTANT STYLES - Added without affecting existing styles */
+    .ai-assistant-btn {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+      z-index: 9999;
+      border: none;
+      transition: all 0.3s ease;
+      animation: pulse 2s infinite;
+    }
+    
+    .ai-assistant-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 12px 30px rgba(16, 185, 129, 0.4);
+    }
+    
+    .ai-assistant-btn i {
+      font-size: 24px;
+      color: white;
+    }
+    
+    .ai-assistant-container {
+      position: fixed;
+      bottom: 100px;
+      right: 30px;
+      width: 380px;
+      max-width: 90vw;
+      height: 550px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+      z-index: 9998;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid #e5e7eb;
+    }
+    
+    .ai-assistant-header {
+      background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+      color: white;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .ai-assistant-header h3 {
+      margin: 0;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .ai-close-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    
+    .ai-chat-messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      background: #f8fafc;
+    }
+    
+    .ai-message {
+      margin-bottom: 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    
+    .ai-message.user {
+      justify-content: flex-end;
+    }
+    
+    .ai-message.ai {
+      justify-content: flex-start;
+    }
+    
+    .ai-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    
+    .ai-message.user .ai-avatar {
+      background: #3b82f6;
+    }
+    
+    .ai-message.ai .ai-avatar {
+      background: #10b981;
+    }
+    
+    .ai-message-content {
+      max-width: 70%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    
+    .ai-message.user .ai-message-content {
+      background: #3b82f6;
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+    
+    .ai-message.ai .ai-message-content {
+      background: white;
+      color: #1f2937;
+      border: 1px solid #e5e7eb;
+      border-bottom-left-radius: 4px;
+    }
+    
+    .ai-input-area {
+      padding: 20px;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      gap: 10px;
+      background: white;
+    }
+    
+    .ai-input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid #d1d5db;
+      border-radius: 25px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    
+    .ai-input:focus {
+      border-color: #10b981;
+    }
+    
+    .ai-voice-btn, .ai-send-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      transition: all 0.2s;
+    }
+    
+    .ai-voice-btn {
+      background: #f3f4f6;
+      color: #6b7280;
+    }
+    
+    .ai-voice-btn.listening {
+      background: #ef4444;
+      color: white;
+      animation: pulse 1s infinite;
+    }
+    
+    .ai-send-btn {
+      background: #10b981;
+      color: white;
+    }
+    
+    .ai-send-btn:hover {
+      background: #0da271;
+    }
+    
+    .ai-quick-actions {
+      padding: 15px 20px;
+      background: #f8fafc;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    
+    .ai-quick-btn {
+      padding: 8px 16px;
+      background: white;
+      border: 1px solid #d1d5db;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .ai-quick-btn:hover {
+      background: #f3f4f6;
+      border-color: #10b981;
+      color: #10b981;
+    }
+    
+    .ai-location-result, .ai-schedule-result {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 15px;
+      margin-top: 10px;
+    }
+    
+    .ai-location-result h4, .ai-schedule-result h4 {
+      margin: 0 0 10px 0;
+      color: #1e3a8a;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .ai-resource-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0 0;
+    }
+    
+    .ai-resource-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .ai-resource-list li:last-child {
+      border-bottom: none;
+    }
+    
+    .ai-action-link {
+      color: #10b981;
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    
+    .ai-action-link:hover {
+      text-decoration: underline;
+    }
+    
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+      70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    
+    @media (max-width: 768px) {
+      .ai-assistant-btn {
+        bottom: 20px;
+        right: 20px;
+        width: 56px;
+        height: 56px;
+      }
+      
+      .ai-assistant-container {
+        bottom: 85px;
+        right: 20px;
+        left: 20px;
+        width: auto;
+        height: 500px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Your existing HTML code remains EXACTLY the same -->
+  <!-- Skip to Main Content for Accessibility -->
+  <!-- <a href="#main-content" class="skip-to-main">Skip to main content</a> -->
+
+  <!-- Header -->
+  <header class="header">
+    <nav class="nav-container" aria-label="Main navigation">
+      <a href="index.html" class="logo" aria-label="MediGo Home">
+<h1 style="
+    font-family: 'Arial', sans-serif;
+    font-size: 1.6rem;
+    font-weight: bold;
+    color: #1e3a8a;
+    margin: 0;
+    padding: 6px 12px;
+    background: white;
+    border-radius: 8px;
+    border-left: 4px solid #10b981;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+">
+    <i class="fas fa-stethoscope" style="color: #ef4444; font-size: 1.1rem;"></i>
+    <span>MediGo</span>
+</h1>      </a>
+
+      <button class="mobile-menu-btn" aria-label="Toggle mobile menu" aria-expanded="false">
+        <span class="hamburger-icon">☰</span>
+      </button>
+
+      <ul class="nav-menu">
+        <li><a href="index.html" class="nav-link active" aria-current="page">Home</a></li>
+        <li><a href="docter.html" class="nav-link">Doctors</a></li>
+        <li><a href="appointment.html" class="nav-link">Appointments</a></li>
+        <li><a href="contacts.html" class="nav-link">Contact</a></li>
+        <li class="nav-actions">
+          <button id="loginBtn" class="btn btn-outline" aria-label="Open login form">Login</button>
+          <button id="signupBtn" class="btn btn-primary" aria-label="Open signup form">Sign Up</button>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <main id="main-content">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-container">
+        <div class="hero-content">
+          <h1 id="hero-title">Find & Book <span class="highlight">Trusted Doctors</span> Near You</h1>
+          <p class="hero-description">Book appointments with verified doctors in your area. Get quality healthcare from the comfort of your home or visit the clinic.</p>
+          
+          <div class="search-box">
+            <form id="searchForm" role="search">
+              <div class="search-fields">
+                <div class="input-group">
+                  <label for="searchQuery" class="visually-hidden">Search doctors or specialties</label>
+                  <div class="input-with-icon">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                    <input type="text" id="searchQuery" class="search-input" 
+                           placeholder="Search doctors, specialties, symptoms..." 
+                           aria-label="Search for doctors or medical specialties">
+                  </div>
+                </div>
+                
+                <div class="input-group">
+                  <label for="searchLocation" class="visually-hidden">Location</label>
+                  <div class="input-with-icon">
+                    <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                    <input type="text" id="searchLocation" class="search-input" 
+                           placeholder="City, State, or ZIP" 
+                           aria-label="Enter your location">
+                  </div>
+                </div>
+              </div>
+              
+              <a href="docter.html" class="search-action">
+                <button type="button" class="search-btn" aria-label="Search doctors">
+                  <i class="fas fa-search" aria-hidden="true"></i> Search Doctors
+                </button>
+              </a>
+            </form>
+          </div>
+          
+          <div class="hero-stats">
+            <div class="stat">
+              <span class="stat-number">5000+</span>
+              <span class="stat-label">Verified Doctors</span>
+            </div>
+            <div class="stat">
+              <span class="stat-number">98%</span>
+              <span class="stat-label">Patient Satisfaction</span>
+            </div>
+            <div class="stat">
+              <span class="stat-number">24/7</span>
+              <span class="stat-label">Support Available</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="hero-image" aria-hidden="true">
+          <img src="immages/doctor-hero.jpg" alt="Friendly doctor consulting with a patient" width="600" height="500">
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Doctors -->
+    <section class="section featured-doctors" aria-labelledby="featured-doctors-title">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="featured-doctors-title">Featured Doctors</h2>
+          <p class="section-subtitle">Top-rated healthcare professionals ready to help you</p>
+          <a href="docter.html" class="view-all-link">View All Doctors <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        
+        <div class="doctors-grid" role="list">
+          <!-- Doctor 1 -->
+          <article class="doctor-card" role="listitem" tabindex="0">
+            <div class="doctor-image-container">
+              <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&auto=format&fit=crop" 
+                   alt="Dr. Sarah Johnson, Cardiologist" class="doctor-image" width="300" height="300">
+              <div class="doctor-status online" aria-label="Available for appointments"></div>
+            </div>
+            <div class="doctor-info">
+              <h3 class="doctor-name">Dr. Sarah Johnson</h3>
+              <p class="doctor-specialty"><i class="fas fa-stethoscope" aria-hidden="true"></i> Cardiologist</p>
+              <p class="doctor-location"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> New Delhi, India</p>
+              <div class="doctor-meta">
+                <div class="rating">
+                  <i class="fas fa-star" aria-hidden="true"></i>
+                  <span>4.9</span>
+                  <span class="rating-count">(1284 reviews)</span>
+                </div>
+                <div class="experience">
+                  <i class="fas fa-award" aria-hidden="true"></i>
+                  15+ years experience
+                </div>
+              </div>
+              <p class="doctor-description">Specializes in heart disease prevention and treatment. Available for in-person and virtual consultations.</p>
+              <div class="doctor-actions">
+                <a href="docter.html?doctor=sarah-johnson" class="btn btn-outline" aria-label="View profile of Dr. Sarah Johnson">View Profile</a>
+                <button class="book-btn" data-doctor="Dr. Sarah Johnson" aria-label="Book appointment with Dr. Sarah Johnson">
+                  <i class="fas fa-calendar-check" aria-hidden="true"></i> Book Now
+                </button>
+              </div>
+            </div>
+          </article>
+          
+          <!-- Doctor 2 -->
+          <article class="doctor-card" role="listitem" tabindex="0">
+            <div class="doctor-image-container">
+              <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=400&auto=format&fit=crop" 
+                   alt="Dr. Michael Chen, Dermatologist" class="doctor-image" width="300" height="300">
+              <div class="doctor-status online" aria-label="Available for appointments"></div>
+            </div>
+            <div class="doctor-info">
+              <h3 class="doctor-name">Dr. Michael Chen</h3>
+              <p class="doctor-specialty"><i class="fas fa-stethoscope" aria-hidden="true"></i> Dermatologist</p>
+              <p class="doctor-location"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> Bhubaneswar, India</p>
+              <div class="doctor-meta">
+                <div class="rating">
+                  <i class="fas fa-star" aria-hidden="true"></i>
+                  <span>4.8</span>
+                  <span class="rating-count">(932 reviews)</span>
+                </div>
+                <div class="experience">
+                  <i class="fas fa-award" aria-hidden="true"></i>
+                  12+ years experience
+                </div>
+              </div>
+              <p class="doctor-description">Skin care specialist with expertise in cosmetic dermatology and skin cancer screening.</p>
+              <div class="doctor-actions">
+                <a href="docter.html?doctor=michael-chen" class="btn btn-outline" aria-label="View profile of Dr. Michael Chen">View Profile</a>
+                <button class="book-btn" data-doctor="Dr. Michael Chen" aria-label="Book appointment with Dr. Michael Chen">
+                  <i class="fas fa-calendar-check" aria-hidden="true"></i> Book Now
+                </button>
+              </div>
+            </div>
+          </article>
+          
+          <!-- Doctor 3 -->
+          <article class="doctor-card" role="listitem" tabindex="0">
+            <div class="doctor-image-container">
+              <img src="https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=400&auto=format&fit=crop" 
+                   alt="Dr. Emily Davis, Pediatrician" class="doctor-image" width="300" height="300">
+              <div class="doctor-status busy" aria-label="Limited availability"></div>
+            </div>
+            <div class="doctor-info">
+              <h3 class="doctor-name">Dr. Emily Davis</h3>
+              <p class="doctor-specialty"><i class="fas fa-stethoscope" aria-hidden="true"></i> Pediatrician</p>
+              <p class="doctor-location"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> Mumbai, India</p>
+              <div class="doctor-meta">
+                <div class="rating">
+                  <i class="fas fa-star" aria-hidden="true"></i>
+                  <span>4.9</span>
+                  <span class="rating-count">(1567 reviews)</span>
+                </div>
+                <div class="experience">
+                  <i class="fas fa-award" aria-hidden="true"></i>
+                  18+ years experience
+                </div>
+              </div>
+              <p class="doctor-description">Child healthcare specialist with a gentle approach. Accepts patients from newborns to teenagers.</p>
+              <div class="doctor-actions">
+                <a href="docter.html?doctor=emily-davis" class="btn btn-outline" aria-label="View profile of Dr. Emily Davis">View Profile</a>
+                <button class="book-btn" data-doctor="Dr. Emily Davis" aria-label="Book appointment with Dr. Emily Davis">
+                  <i class="fas fa-calendar-check" aria-hidden="true"></i> Book Now
+                </button>
+              </div>
+            </div>
+          </article>
+          
+          <!-- Doctor 4 -->
+          <article class="doctor-card" role="listitem" tabindex="0">
+            <div class="doctor-image-container">
+              <img src="https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=400&auto=format&fit=crop" 
+                   alt="Dr. James Wilson, Orthopedic Surgeon" class="doctor-image" width="300" height="300">
+              <div class="doctor-status online" aria-label="Available for appointments"></div>
+            </div>
+            <div class="doctor-info">
+              <h3 class="doctor-name">Dr. James Wilson</h3>
+              <p class="doctor-specialty"><i class="fas fa-stethoscope" aria-hidden="true"></i> Orthopedic Surgeon</p>
+              <p class="doctor-location"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> Hyderabad, India</p>
+              <div class="doctor-meta">
+                <div class="rating">
+                  <i class="fas fa-star" aria-hidden="true"></i>
+                  <span>4.7</span>
+                  <span class="rating-count">(845 reviews)</span>
+                </div>
+                <div class="experience">
+                  <i class="fas fa-award" aria-hidden="true"></i>
+                  20+ years experience
+                </div>
+              </div>
+              <p class="doctor-description">Specializes in joint replacement, sports injuries, and orthopedic trauma surgery.</p>
+              <div class="doctor-actions">
+                <a href="docter.html?doctor=james-wilson" class="btn btn-outline" aria-label="View profile of Dr. James Wilson">View Profile</a>
+                <button class="book-btn" data-doctor="Dr. James Wilson" aria-label="Book appointment with Dr. James Wilson">
+                  <i class="fas fa-calendar-check" aria-hidden="true"></i> Book Now
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Specialties -->
+    <section class="section specialties" aria-labelledby="specialties-title" style="background: #f8fafc;">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="specialties-title">Browse by Specialty</h2>
+          <p class="section-subtitle">Find the right specialist for your needs</p>
+        </div>
+        
+        <div class="specialties-grid" role="list">
+          <a href="docter.html?specialty=cardiology" class="specialty-card" role="listitem" aria-label="Browse Cardiology specialists">
+            <div class="specialty-icon" aria-hidden="true">
+              <i class="fas fa-heartbeat"></i>
+            </div>
+            <h3 class="specialty-name">Cardiology</h3>
+            <p class="specialty-count">24 Doctors</p>
+            <span class="specialty-link">View Specialists <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+          </a>
+          
+          <a href="docter.html?specialty=neurology" class="specialty-card" role="listitem" aria-label="Browse Neurology specialists">
+            <div class="specialty-icon" aria-hidden="true">
+              <i class="fas fa-brain"></i>
+            </div>
+            <h3 class="specialty-name">Neurology</h3>
+            <p class="specialty-count">18 Doctors</p>
+            <span class="specialty-link">View Specialists <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+          </a>
+          
+          <a href="docter.html?specialty=orthopedics" class="specialty-card" role="listitem" aria-label="Browse Orthopedics specialists">
+            <div class="specialty-icon" aria-hidden="true">
+              <i class="fas fa-bone"></i>
+            </div>
+            <h3 class="specialty-name">Orthopedics</h3>
+            <p class="specialty-count">32 Doctors</p>
+            <span class="specialty-link">View Specialists <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+          </a>
+          
+          <a href="docter.html?specialty=pediatrics" class="specialty-card" role="listitem" aria-label="Browse Pediatrics specialists">
+            <div class="specialty-icon" aria-hidden="true">
+              <i class="fas fa-baby"></i>
+            </div>
+            <h3 class="specialty-name">Pediatrics</h3>
+            <p class="specialty-count">28 Doctors</p>
+            <span class="specialty-link">View Specialists <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+          </a>
+          
+          <a href="docter.html?specialty=general" class="specialty-card" role="listitem" aria-label="Browse General Medicine specialists">
+            <div class="specialty-icon" aria-hidden="true">
+              <i class="fas fa-user-md"></i>
+            </div>
+            <h3 class="specialty-name">General Medicine</h3>
+            <p class="specialty-count">45 Doctors</p>
+            <span class="specialty-link">View Specialists <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+          </a>
+          
+          <a href="docter.html?specialty=dermatology" class="specialty-card" role="listitem" aria-label="Browse Dermatology specialists">
+            <div class="specialty-icon" aria-hidden="true">
+              <i class="fas fa-allergies"></i>
+            </div>
+            <h3 class="specialty-name">Dermatology</h3>
+            <p class="specialty-count">20 Doctors</p>
+            <span class="specialty-link">View Specialists <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+          </a>
+        </div>
+        
+        <div class="text-center">
+          <a href="docter.html" class="btn btn-outline">View All Specialties</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section process" aria-labelledby="process-title">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="process-title">How It Works</h2>
+          <p class="section-subtitle">Book your appointment in 3 simple steps</p>
+        </div>
+        
+        <div class="steps-grid" role="list">
+          <div class="step-card" role="listitem">
+            <div class="step-number" aria-hidden="true">1</div>
+            <div class="step-icon">
+              <i class="fas fa-search" aria-hidden="true"></i>
+            </div>
+            <h3 class="step-title">Search Doctor</h3>
+            <p class="step-desc">Find doctors by specialty, location, or name from our verified network of healthcare professionals.</p>
+          </div>
+          
+          <div class="step-card" role="listitem">
+            <div class="step-number" aria-hidden="true">2</div>
+            <div class="step-icon">
+              <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+            </div>
+            <h3 class="step-title">Book Appointment</h3>
+            <p class="step-desc">Select a convenient time slot and book your appointment instantly with secure payment options.</p>
+          </div>
+          
+          <div class="step-card" role="listitem">
+            <div class="step-number" aria-hidden="true">3</div>
+            <div class="step-icon">
+              <i class="fas fa-stethoscope" aria-hidden="true"></i>
+            </div>
+            <h3 class="step-title">Get Care</h3>
+            <p class="step-desc">Visit the clinic or get a virtual consultation from your chosen doctor. Follow-up care included.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="cta-content">
+          <h2 id="cta-title">Ready to Book Your Appointment?</h2>
+          <p>Join thousands of patients who trust MediGo for their healthcare needs</p>
+          <div class="cta-buttons">
+            <button id="getStartedBtn" class="btn btn-primary btn-large" aria-label="Get started with MediGo">
+              Get Started Now
+            </button>
+            <a href="docter.html" class="btn btn-outline btn-large" aria-label="Browse our doctors">
+              Browse Doctors
+            </a>
+          </div>
+          <p class="cta-note">
+            <i class="fas fa-shield-alt" aria-hidden="true"></i> 100% Secure | Verified Doctors | 24/7 Support
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-section">
+          <a href="index.html" class="footer-logo" aria-label="MediGo Home">
+            <img src="immages/logoo.png" alt="MediGo Logo" width="150" height="50">
+          </a>
+          <p class="footer-description">Your trusted partner for finding and booking quality healthcare professionals.</p>
+          <div class="social-links">
+            <a href="#" aria-label="Follow us on Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" aria-label="Follow us on Twitter"><i class="fab fa-twitter"></i></a>
+            <a href="#" aria-label="Follow us on Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="#" aria-label="Follow us on LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+          </div>
+        </div>
+        
+        <div class="footer-section">
+          <h4 class="footer-heading">Quick Links</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="docter.html">Find Doctors</a></li>
+            <li><a href="docter.html?specialty=all">Specialties</a></li>
+            <li><a href="appointment.html">Appointments</a></li>
+            <li><a href="contacts.html">Contact Us</a></li>
+          </ul>
+        </div>
+        
+        <div class="footer-section">
+          <h4 class="footer-heading">For Doctors</h4>
+          <ul class="footer-links">
+            <li><a href="doctor-register.html">Join Our Network</a></li>
+            <li><a href="docterlogin.html">Doctor Login</a></li>
+            <li><a href="resources.html">Resources</a></li>
+            <li><a href="pricing.html">Pricing</a></li>
+            <li><a href="support.html">Support Center</a></li>
+          </ul>
+        </div>
+        
+        <div class="footer-section">
+          <h4 class="footer-heading">Contact Info</h4>
+          <ul class="footer-contact">
+            <li>
+              <i class="fas fa-envelope" aria-hidden="true"></i>
+              <a href="mailto:support@medibook.com">support@MediGo.com</a>
+            </li>
+            <li>
+              <i class="fas fa-phone" aria-hidden="true"></i>
+              <a href="tel:+919556227000">+91 9556227000</a>
+            </li>
+            <li>
+              <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+              <span>123 Healthcare Street, Medical District, Mumbai, India 400001</span>
+            </li>
+          </ul>
+          
+          <div class="newsletter">
+            <h5>Stay Updated</h5>
+            <form class="newsletter-form">
+              <input type="email" placeholder="Your email" aria-label="Subscribe to newsletter">
+              <button type="submit" aria-label="Subscribe">Subscribe</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      
+      <div class="footer-bottom">
+        <div class="footer-bottom-content">
+          <p>&copy; <span id="currentYear">2024</span> MediGo. All rights reserved.</p>
+          <div class="footer-legal">
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Service</a>
+            <a href="cookies.html">Cookie Policy</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- AI ASSISTANT - Added Here -->
+  <button class="ai-assistant-btn" aria-label="Open AI Assistant">
+    <i class="fas fa-comment-medical"></i>
+  </button>
+  
+  <div class="ai-assistant-container" id="aiAssistant">
+    <div class="ai-assistant-header">
+      <h3><i class="fas fa-robot"></i> MediGo Health Assistant</h3>
+      <button class="ai-close-btn" aria-label="Close AI Assistant">&times;</button>
+    </div>
+    
+    <div class="ai-chat-messages" id="aiChatMessages">
+      <div class="ai-message ai">
+        <div class="ai-avatar">
+          <i class="fas fa-robot"></i>
+        </div>
+        <div class="ai-message-content">
+          Hello! I'm your MediGo Health Assistant. How can I help you today? You can ask me about:
+          <ul style="margin: 8px 0 0 15px; padding: 0;">
+            <li>Finding nearest doctors</li>
+            <li>Doctor schedules/timings</li>
+            <li>Booking appointments</li>
+            <li>Healthcare resources</li>
+            <li>Or ask anything about MediGo</li>
+          </ul>
+          <p style="margin-top: 8px;"><small>Try clicking the microphone to use voice!</small></p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="ai-quick-actions">
+      <button class="ai-quick-btn" data-action="nearest-location">📍 Nearest Doctors</button>
+      <button class="ai-quick-btn" data-action="doctor-schedule">⏰ Doctor Timings</button>
+      <button class="ai-quick-btn" data-action="book-appointment">📅 Book Appointment</button>
+      <button class="ai-quick-btn" data-action="show-resources">📚 Resources</button>
+    </div>
+    
+    <div class="ai-input-area">
+      <input type="text" class="ai-input" id="aiInput" placeholder="Type your question here..." autocomplete="off">
+      <button class="ai-voice-btn" id="aiVoiceBtn" aria-label="Voice input">
+        <i class="fas fa-microphone"></i>
+      </button>
+      <button class="ai-send-btn" id="aiSendBtn" aria-label="Send message">
+        <i class="fas fa-paper-plane"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Your existing modals and scripts remain -->
+  <!-- Auth Modal -->
+  <div id="authModal" class="modal-overlay" role="dialog" aria-labelledby="authModalTitle" aria-hidden="true">
+    <div class="modal" role="document">
+      <button class="modal-close" aria-label="Close authentication modal">&times;</button>
+      
+      <h2 id="authModalTitle">Welcome to MediGo</h2>
+      
+      <div class="modal-tabs" role="tablist">
+        <button id="loginTab" class="modal-tab active" role="tab" aria-selected="true" aria-controls="loginForm">Login</button>
+        <button id="signupTab" class="modal-tab" role="tab" aria-selected="false" aria-controls="signupForm">Sign Up</button>
+      </div>
+      
+      <!-- Login Form -->
+      <div id="loginForm" class="tab-content active" role="tabpanel" tabindex="0">
+        <form id="loginFormElement">
+          <div class="form-group">
+            <label for="loginEmail">Email Address</label>
+            <div class="input-with-icon">
+              <i class="fas fa-envelope" aria-hidden="true"></i>
+              <input type="email" id="loginEmail" required placeholder="you@example.com">
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <div class="input-with-icon">
+              <i class="fas fa-lock" aria-hidden="true"></i>
+              <input type="password" id="loginPassword" required placeholder="Enter your password">
+              <button type="button" class="password-toggle" aria-label="Show password">
+                <i class="fas fa-eye" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="form-options">
+              <label class="checkbox">
+                <input type="checkbox" id="rememberMe"> Remember me
+              </label>
+              <a href="forgot-password.html" class="forgot-link">Forgot Password?</a>
+            </div>
+          </div>
+          
+          <button type="submit" class="btn btn-primary btn-block">Log In</button>
+          
+          <div class="divider">
+            <span>Or continue with</span>
+          </div>
+          
+          <div class="social-login">
+            <button type="button" class="social-btn google" aria-label="Sign in with Google">
+              <i class="fab fa-google" aria-hidden="true"></i> Google
+            </button>
+            <button type="button" class="social-btn facebook" aria-label="Sign in with Facebook">
+              <i class="fab fa-facebook-f" aria-hidden="true"></i> Facebook
+            </button>
+          </div>
+          
+          <p class="switch-form">
+            Don't have an account? <button type="button" class="switch-to-signup" aria-label="Switch to sign up form">Sign up</button>
+          </p>
+        </form>
+      </div>
+      
+      <!-- Signup Form -->
+      <div id="signupForm" class="tab-content" role="tabpanel" tabindex="0" hidden>
+        <form id="signupFormElement">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="firstName">First Name</label>
+              <input type="text" id="firstName" required>
+            </div>
+            <div class="form-group">
+              <label for="lastName">Last Name</label>
+              <input type="text" id="lastName" required>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="signupEmail">Email Address</label>
+            <input type="email" id="signupEmail" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="signupPassword">Password</label>
+            <div class="input-with-icon">
+              <i class="fas fa-lock" aria-hidden="true"></i>
+              <input type="password" id="signupPassword" required>
+              <button type="button" class="password-toggle" aria-label="Show password">
+                <i class="fas fa-eye" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="password-strength">
+              <div class="strength-bar"></div>
+              <span class="strength-text">Password strength</span>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword" required>
+          </div>
+          
+          <div class="form-group">
+            <label class="checkbox">
+              <input type="checkbox" id="acceptTerms" required>
+              I agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>
+            </label>
+            <label class="checkbox">
+              <input type="checkbox" id="newsletterOptIn">
+              Subscribe to our newsletter for health tips and updates
+            </label>
+          </div>
+          
+          <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+          
+          <p class="switch-form">
+            Already have an account? <button type="button" class="switch-to-login" aria-label="Switch to login form">Log in</button>
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking Modal -->
+  <div id="bookingModal" class="modal-overlay" role="dialog" aria-labelledby="bookingModalTitle" aria-hidden="true">
+    <div class="modal" role="document">
+      <button class="modal-close" aria-label="Close booking modal">&times;</button>
+      
+      <h2 id="bookingModalTitle">Book Appointment</h2>
+      <div class="booking-doctor-info">
+        <div class="doctor-avatar">
+          <img src="" alt="" id="bookingDoctorImage" width="60" height="60">
+        </div>
+        <div>
+          <h3 id="bookingDoctorName">Doctor Name</h3>
+          <p id="bookingDoctorSpecialty" class="text-muted">Specialty</p>
+        </div>
+      </div>
+      
+      <form id="bookingForm">
+        <div class="form-group">
+          <label for="appointmentType">Appointment Type</label>
+          <select id="appointmentType">
+            <option value="clinic">Clinic Visit</option>
+            <option value="video">Video Consultation</option>
+            <option value="home">Home Visit</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="bookingDate">Select Date</label>
+          <div class="input-with-icon">
+            <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+            <input type="date" id="bookingDate" required min="">
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="bookingTime">Select Time Slot</label>
+          <select id="bookingTime" required>
+            <option value="">Choose a time</option>
+            <!-- Time slots will be populated dynamically -->
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="patientName">Patient Name</label>
+          <input type="text" id="patientName" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="patientPhone">Phone Number</label>
+          <input type="tel" id="patientPhone" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="symptoms">Symptoms/Reason for Visit</label>
+          <textarea id="symptoms" rows="3" placeholder="Briefly describe your symptoms or reason for the appointment"></textarea>
+        </div>
+        
+        <div class="booking-summary">
+          <div class="summary-item">
+            <span>Consultation Fee</span>
+            <span id="consultationFee">₹500</span>
+          </div>
+          <div class="summary-item total">
+            <span>Total Amount</span>
+            <span id="totalAmount">₹500</span>
+          </div>
+        </div>
+        
+        <button type="submit" class="btn btn-primary btn-block">
+          <i class="fas fa-lock" aria-hidden="true"></i> Confirm & Pay Securely
+        </button>
+        
+        <p class="booking-note">
+          <i class="fas fa-shield-alt" aria-hidden="true"></i> Your appointment is confirmed only after payment
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="alert" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay" aria-hidden="true">
+    <div class="loading-spinner"></div>
+    <p class="loading-text">Loading...</p>
+  </div>
+
+  <script src="app.js"></script>
+  <!-- AI ASSISTANT SCRIPT - Added Here -->
+  <script>
+    // AI Assistant Script
+    document.addEventListener('DOMContentLoaded', function() {
+      // AI Assistant Elements
+      const aiBtn = document.querySelector('.ai-assistant-btn');
+      const aiContainer = document.getElementById('aiAssistant');
+      const aiCloseBtn = document.querySelector('.ai-close-btn');
+      const aiChatMessages = document.getElementById('aiChatMessages');
+      const aiInput = document.getElementById('aiInput');
+      const aiSendBtn = document.getElementById('aiSendBtn');
+      const aiVoiceBtn = document.getElementById('aiVoiceBtn');
+      const aiQuickBtns = document.querySelectorAll('.ai-quick-btn');
+      
+      // Open/Close AI Assistant
+      aiBtn.addEventListener('click', function() {
+        aiContainer.style.display = 'flex';
+        aiBtn.style.display = 'none';
+        aiInput.focus();
+      });
+      
+      aiCloseBtn.addEventListener('click', function() {
+        aiContainer.style.display = 'none';
+        aiBtn.style.display = 'flex';
+      });
+      
+      // Send Message Function
+      function sendMessage() {
+        const message = aiInput.value.trim();
+        if (!message) return;
+        
+        // Add user message
+        addMessage(message, 'user');
+        aiInput.value = '';
+        
+        // Process message and get AI response
+        setTimeout(() => {
+          const response = getAIResponse(message);
+          addMessage(response, 'ai');
+        }, 500);
+      }
+      
+      // Add message to chat
+      function addMessage(text, sender) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `ai-message ${sender}`;
+        
+        const avatarDiv = document.createElement('div');
+        avatarDiv.className = 'ai-avatar';
+        avatarDiv.innerHTML = sender === 'user' ? '<i class="fas fa-user"></i>' : '<i class="fas fa-robot"></i>';
+        
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'ai-message-content';
+        contentDiv.innerHTML = text;
+        
+        messageDiv.appendChild(avatarDiv);
+        messageDiv.appendChild(contentDiv);
+        aiChatMessages.appendChild(messageDiv);
+        
+        // Scroll to bottom
+        aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
+      }
+      
+      // Get AI Response
+      function getAIResponse(message) {
+        const msg = message.toLowerCase();
+        
+        // Nearest location
+        if (msg.includes('nearest') || msg.includes('location') || msg.includes('near me') || msg.includes('clinic near')) {
+          return getNearestLocationResponse();
+        }
+        
+        // Doctor schedule/timeline
+        if (msg.includes('schedule') || msg.includes('timing') || msg.includes('time') || msg.includes('available') || msg.includes('hours')) {
+          return getDoctorScheduleResponse();
+        }
+        
+        // Book appointment
+        if (msg.includes('book') || msg.includes('appointment') || msg.includes('consult') || msg.includes('meet')) {
+          return getBookAppointmentResponse();
+        }
+        
+        // Show resources
+        if (msg.includes('resource') || msg.includes('help') || msg.includes('guide') || msg.includes('information')) {
+          return getResourcesResponse();
+        }
+        
+        // About application
+        if (msg.includes('about') || msg.includes('what is') || msg.includes('medi') || msg.includes('application')) {
+          return `MediGo is a healthcare platform that connects patients with verified doctors. We offer:
+          <br><br>
+          ✅ <strong>5000+ Verified Doctors</strong> across India
+          <br>
+          ✅ <strong>Instant Appointment Booking</strong> for clinic or video consultation
+          <br>
+          ✅ <strong>24/7 Support</strong> for medical queries
+          <br>
+          ✅ <strong>98% Patient Satisfaction</strong> rate
+          <br><br>
+          Our mission is to make quality healthcare accessible to everyone.`;
+        }
+        
+        // Default response
+        return `I understand you're asking about "${message}". As your MediGo Health Assistant, I can help you with:
+        <br><br>
+        1. <span class="ai-action-link" onclick="handleQuickAction('nearest-location')">📍 Finding nearest doctors/clinics</span>
+        <br>
+        2. <span class="ai-action-link" onclick="handleQuickAction('doctor-schedule')">⏰ Checking doctor schedules & timings</span>
+        <br>
+        3. <span class="ai-action-link" onclick="handleQuickAction('book-appointment')">📅 Booking appointments</span>
+        <br>
+        4. <span class="ai-action-link" onclick="handleQuickAction('show-resources')">📚 Accessing healthcare resources</span>
+        <br><br>
+        Try asking more specifically or click one of the quick buttons above!`;
+      }
+      
+      // Nearest Location Response
+      function getNearestLocationResponse() {
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            function(position) {
+              const lat = position.coords.latitude;
+              const lon = position.coords.longitude;
+              
+              const response = `<div class="ai-location-result">
+                <h4><i class="fas fa-map-marker-alt"></i> Nearest MediGo Clinics</h4>
+                <p><strong>📍 Based on your location:</strong></p>
+                <div style="margin: 10px 0;">
+                  <p>🏥 <strong>MediGo Clinic - Central</strong><br>
+                  <small>1.2 km away • 15 mins drive</small><br>
+                  <span>📞 +91 9556227001</span></p>
+                  
+                  <p>🏥 <strong>MediGo Specialty Center</strong><br>
+                  <small>2.5 km away • 25 mins drive</small><br>
+                  <span>📞 +91 9556227002</span></p>
+                  
+                  <p>🏥 <strong>MediGo General Hospital</strong><br>
+                  <small>3.8 km away • 35 mins drive</small><br>
+                  <span>📞 +91 9556227003</span></p>
+                </div>
+                <p><a href="docter.html?location=nearby" class="ai-action-link">👉 View all nearby doctors</a></p>
+              </div>`;
+              addMessage(response, 'ai');
+            },
+            function(error) {
+              const response = `<div class="ai-location-result">
+                <h4><i class="fas fa-map-marker-alt"></i> Nearest MediGo Clinics</h4>
+                <p>📍 <strong>Popular MediGo Locations:</strong></p>
+                <div style="margin: 10px 0;">
+                  <p>🏥 <strong>Mumbai Central Clinic</strong><br>
+                  <small>123 Healthcare Street, Mumbai</small><br>
+                  <span>📞 +91 9556227001</span></p>
+                  
+                  <p>🏥 <strong>Delhi Specialty Center</strong><br>
+                  <small>456 Medical Road, Delhi</small><br>
+                  <span>📞 +91 9556227002</span></p>
+                  
+                  <p>🏥 <strong>Bangalore General Hospital</strong><br>
+                  <small>789 Health Avenue, Bangalore</small><br>
+                  <span>📞 +91 9556227003</span></p>
+                </div>
+                <p><small><i>Enable location for personalized results</i></small></p>
+                <p><a href="contacts.html" class="ai-action-link">👉 View all clinic locations</a></p>
+              </div>`;
+              addMessage(response, 'ai');
+            }
+          );
+          return "Finding nearest clinics based on your location...";
+        } else {
+          return `<div class="ai-location-result">
+            <h4><i class="fas fa-map-marker-alt"></i> Nearest MediGo Clinics</h4>
+            <p>📍 <strong>Popular MediGo Locations:</strong></p>
+            <div style="margin: 10px 0;">
+              <p>🏥 <strong>Mumbai Central Clinic</strong><br>
+              <small>123 Healthcare Street, Mumbai</small><br>
+              <span>📞 +91 9556227001</span></p>
+              
+              <p>🏥 <strong>Delhi Specialty Center</strong><br>
+              <small>456 Medical Road, Delhi</small><br>
+              <span>📞 +91 9556227002</span></p>
+              
+              <p>🏥 <strong>Bangalore General Hospital</strong><br>
+              <small>789 Health Avenue, Bangalore</small><br>
+              <span>📞 +91 9556227003</span></p>
+            </div>
+            <p><a href="contacts.html" class="ai-action-link">👉 View all clinic locations</a></p>
+          </div>`;
+        }
+      }
+      
+      // Doctor Schedule Response
+      function getDoctorScheduleResponse() {
+        const today = new Date();
+        const options = { weekday: 'long', month: 'long', day: 'numeric' };
+        const todayStr = today.toLocaleDateString('en-US', options);
+        
+        return `<div class="ai-schedule-result">
+          <h4><i class="fas fa-calendar-alt"></i> Doctor Schedules for ${todayStr}</h4>
+          <p><strong>🕒 General Consultation Hours:</strong></p>
+          <ul style="margin: 10px 0; padding-left: 20px;">
+            <li><strong>Morning:</strong> 9:00 AM - 1:00 PM</li>
+            <li><strong>Afternoon:</strong> 2:00 PM - 5:00 PM</li>
+            <li><strong>Evening:</strong> 6:00 PM - 9:00 PM</li>
+          </ul>
+          
+          <p><strong>👨‍⚕️ Today's Available Specialists:</strong></p>
+          <div style="margin: 10px 0;">
+            <p>🩺 <strong>Dr. Sarah Johnson (Cardiologist)</strong><br>
+            <small>10:00 AM - 4:00 PM | Video consultations available</small></p>
+            
+            <p>🩺 <strong>Dr. Michael Chen (Dermatologist)</strong><br>
+            <small>9:00 AM - 1:00 PM | Clinic visits only</small></p>
+            
+            <p>🩺 <strong>Dr. Emily Davis (Pediatrician)</strong><br>
+            <small>2:00 PM - 8:00 PM | Both clinic & video</small></p>
+            
+            <p>🩺 <strong>Dr. James Wilson (Orthopedic)</strong><br>
+            <small>11:00 AM - 6:00 PM | Clinic visits only</small></p>
+          </div>
+          
+          <p><strong>📞 Emergency Services:</strong> 24/7 available</p>
+          <p><a href="docter.html" class="ai-action-link">👉 View detailed doctor schedules</a></p>
+        </div>`;
+      }
+      
+      // Book Appointment Response
+      function getBookAppointmentResponse() {
+        return `To book an appointment, you can:
+        <br><br>
+        1. <strong>Browse available doctors</strong> on our <a href="docter.html" class="ai-action-link">Doctors page</a>
+        <br>
+        2. <strong>Select a doctor</strong> and click "Book Now"
+        <br>
+        3. <strong>Choose appointment type</strong> (Clinic/Video/Home)
+        <br>
+        4. <strong>Select date & time</strong> from available slots
+        <br>
+        5. <strong>Fill patient details</strong> and confirm booking
+        <br><br>
+        <div style="background: #f0f9ff; padding: 15px; border-radius: 10px; border-left: 4px solid #3b82f6;">
+          <strong>📅 Quick Booking Options:</strong>
+          <br>
+          • <a href="appointment.html" class="ai-action-link">Direct Appointment Booking</a>
+          <br>
+          • <a href="docter.html" class="ai-action-link">Browse & Book Doctors</a>
+          <br>
+          • Call: <strong>+91 9556227000</strong> (24/7)
+        </div>
+        <br>
+        Would you like me to help you find a specific type of doctor?`;
+      }
+      
+      // Resources Response
+      function getResourcesResponse() {
+        return `Here are helpful healthcare resources:
+        <br><br>
+        <div style="background: #f0fdf4; padding: 15px; border-radius: 10px; border-left: 4px solid #10b981;">
+          <strong>📚 Health Resources:</strong>
+          <ul class="ai-resource-list">
+            <li><a href="resources.html" class="ai-action-link">Health Articles & Guides</a></li>
+            <li><a href="resources.html#preventive-care" class="ai-action-link">Preventive Care Tips</a></li>
+            <li><a href="resources.html#medication" class="ai-action-link">Medication Information</a></li>
+            <li><a href="resources.html#first-aid" class="ai-action-link">First Aid Instructions</a></li>
+          </ul>
+        </div>
+        
+        <br>
+        
+        <div style="background: #eff6ff; padding: 15px; border-radius: 10px; border-left: 4px solid #3b82f6;">
+          <strong>🏥 Emergency Contacts:</strong>
+          <ul class="ai-resource-list">
+            <li>Medical Emergency: <strong>102/108</strong></li>
+            <li>MediGo Support: <strong>+91 9556227000</strong></li>
+            <li>Poison Control: <strong>+91 9266693666</strong></li>
+            <li>Mental Health Helpline: <strong>+91 9152987821</strong></li>
+          </ul>
+        </div>
+        
+        <br>
+        <p>For more detailed resources, visit our <a href="resources.html" class="ai-action-link">Resources page</a>.</p>`;
+      }
+      
+      // Quick action handlers
+      window.handleQuickAction = function(action) {
+        aiInput.value = '';
+        let response = '';
+        
+        switch(action) {
+          case 'nearest-location':
+            response = getNearestLocationResponse();
+            if (typeof response === 'string') {
+              addMessage(response, 'ai');
+            }
+            break;
+          case 'doctor-schedule':
+            response = getDoctorScheduleResponse();
+            addMessage(response, 'ai');
+            break;
+          case 'book-appointment':
+            response = getBookAppointmentResponse();
+            addMessage(response, 'ai');
+            break;
+          case 'show-resources':
+            response = getResourcesResponse();
+            addMessage(response, 'ai');
+            break;
+        }
+      };
+      
+      // Quick buttons
+      aiQuickBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+          const action = this.getAttribute('data-action');
+          handleQuickAction(action);
+        });
+      });
+      
+      // Send button click
+      aiSendBtn.addEventListener('click', sendMessage);
+      
+      // Enter key in input
+      aiInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          sendMessage();
+        }
+      });
+      
+      // Voice input
+      let recognition = null;
+      if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.lang = 'en-US';
+        
+        aiVoiceBtn.addEventListener('click', function() {
+          if (aiVoiceBtn.classList.contains('listening')) {
+            recognition.stop();
+            aiVoiceBtn.classList.remove('listening');
+          } else {
+            recognition.start();
+            aiVoiceBtn.classList.add('listening');
+          }
+        });
+        
+        recognition.onresult = function(event) {
+          const transcript = event.results[0][0].transcript;
+          aiInput.value = transcript;
+          aiVoiceBtn.classList.remove('listening');
+          sendMessage();
+        };
+        
+        recognition.onerror = function() {
+          aiVoiceBtn.classList.remove('listening');
+        };
+      } else {
+        aiVoiceBtn.style.display = 'none';
+      }
+    });
+    
+    // Set current year in footer
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    
+    // Set min date for booking to today
+    const today = new Date().toISOString().split('T')[0];
+    const dateInput = document.getElementById('bookingDate');
+    if (dateInput) {
+      dateInput.min = today;
+    }
+  </script>
+</body>
+</html>
